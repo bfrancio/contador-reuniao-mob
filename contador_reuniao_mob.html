@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Contador Reunião MoB</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        #contadorMob {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2a4d8f;
+        }
+    </style>
+</head>
+<body>
+    <div id="contadorMob">Carregando contador...</div>
+
+    <script type="text/javascript">
+        const siteUrl = _spPageContextInfo.webAbsoluteUrl;
+        const listaNome = "Reuniões MoB";
+
+        async function buscarProximaReuniao() {
+            const hoje = new Date().toISOString();
+
+            const url = `${siteUrl}/_api/web/lists/getbytitle('${listaNome}')/items?$select=DataReuniao&$orderby=DataReuniao asc&$filter=DataReuniao ge datetime'${hoje}'`;
+
+            try {
+                const response = await fetch(url, {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json;odata=verbose"
+                    }
+                });
+
+                const data = await response.json();
+                const items = data.d.results;
+
+                if (items.length > 0) {
+                    const proximaData = new Date(items[0].DataReuniao);
+                    const hojeData = new Date();
+                    const diffTime = proximaData - hojeData;
+                    const diffDias = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                    document.getElementById("contadorMob").innerText =
+                        `Faltam ${diffDias} dia(s) para a próxima reunião do Comitê MoB (${proximaData.toLocaleDateString()})`;
+                } else {
+                    document.getElementById("contadorMob").innerText =
+                        "Nenhuma reunião futura do Comitê MoB foi encontrada.";
+                }
+            } catch (error) {
+                console.error("Erro ao buscar dados da lista:", error);
+                document.getElementById("contadorMob").innerText =
+                    "Erro ao carregar o contador.";
+            }
+        }
+
+        buscarProximaReuniao();
+    </script>
+</body>
+</html>
